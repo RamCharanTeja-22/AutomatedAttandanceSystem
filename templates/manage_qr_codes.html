@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Manage QR Codes - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-qrcode me-2"></i>Manage QR Codes</h2>
+        <p class="text-muted">Generate and manage daily QR codes</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-calendar-day me-2"></i>Today's QR Code</h5>
+            </div>
+            <div class="card-body text-center">
+                {% if today_qr %}
+                <div class="mb-3">
+                    <img src="data:image/png;base64,{{ qr_image }}" alt="Today's QR Code" class="img-fluid" style="max-width: 200px;">
+                </div>
+                <p><strong>Code:</strong> {{ today_qr.code }}</p>
+                <p><strong>Date:</strong> {{ today_qr.date.strftime('%m/%d/%Y') }}</p>
+                {% else %}
+                <p class="text-warning">No QR code generated for today</p>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('generate_qr') }}" class="mt-3">
+                    <button type="submit" class="btn btn-warning">
+                        <i class="fas fa-sync me-2"></i>Regenerate Today's QR
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tools me-2"></i>QR Code Management</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <form method="POST" action="{{ url_for('generate_monthly_qr') }}">
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-calendar-alt me-2"></i>Generate Monthly QR Codes
+                        </button>
+                    </form>
+                    
+                    <a href="{{ url_for('qr_codes_list') }}" class="btn btn-info">
+                        <i class="fas fa-list me-2"></i>View All QR Codes
+                    </a>
+                    
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                    </a>
+                </div>
+                
+                <hr>
+                
+                <h6>Statistics</h6>
+                <p class="mb-1"><strong>Total QR Codes:</strong> {{ total_qr_codes }}</p>
+                <p class="mb-1"><strong>Active Codes:</strong> {{ active_qr_codes }}</p>
+                <p class="mb-0"><strong>This Month:</strong> {{ monthly_qr_codes }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

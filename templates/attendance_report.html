@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Report - Smart Attendance System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-bar me-2"></i>Attendance Report</h2>
+        <p class="text-muted">View and download attendance records</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <h5 class="mb-0">Filter Reports</h5>
+            </div>
+            <div class="col-auto">
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="start_date" class="form-label">Start Date</label>
+                <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label for="end_date" class="form-label">End Date</label>
+                <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3">
+                <label for="faculty" class="form-label">Faculty</label>
+                <select class="form-select" id="faculty" name="faculty">
+                    <option value="">All Faculty</option>
+                    {% for user in faculty_list %}
+                    <option value="{{ user.id }}" {{ 'selected' if selected_faculty == user.id|string else '' }}>
+                        {{ user.full_name or user.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-filter me-2"></i>Filter
+                </button>
+                <button type="button" class="btn btn-success" onclick="alert('Excel download feature will be implemented soon')">
+                    <i class="fas fa-download me-2"></i>Excel
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h5><i class="fas fa-table me-2"></i>Attendance Records</h5>
+    </div>
+    <div class="card-body">
+        {% if attendance_records %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Faculty</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Scan Time</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in attendance_records %}
+                    <tr>
+                        <td>{{ record.user.full_name or record.user.username }}</td>
+                        <td>{{ record.user.department or 'N/A' }}</td>
+                        <td>{{ record.date.strftime('%m/%d/%Y') }}</td>
+                        <td>{{ record.scan_time.strftime('%I:%M %p') }}</td>
+                        <td>
+                            <span class="badge bg-success">Present</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No attendance records found for the selected criteria.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
